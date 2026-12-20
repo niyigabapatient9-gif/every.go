@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — {{ company_name }}{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <h2 class="fw-bold mb-1"><i class="fas fa-tachometer-alt me-2"></i>{{ company_name }} Dashboard</h2><p class="text-muted mb-4">Company-only operations: your company buses, journeys, passengers and tickets.</p>
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Passengers</small>
+                        <div class="stat-value">{{ stats.passengers }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Total Bookings</small>
+                        <div class="stat-value">{{ stats.bookings }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Confirmed</small>
+                        <div class="stat-value">{{ stats.confirmed }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Revenue (Demo)</small>
+                        <div class="stat-value">{{ stats.revenue | currency }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Active Buses</small>
+                        <div class="stat-value">{{ stats.buses }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Schedules</small>
+                        <div class="stat-value">{{ stats.schedules }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Cancelled</small>
+                        <div class="stat-value">{{ stats.cancelled }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <small class="text-muted">Unread Messages</small>
+                        <div class="stat-value">{{ stats.messages }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline-primary btn-sm">Bookings</a>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary btn-sm">Users</a>
+                    <a href="{{ url_for('admin_buses') }}" class="btn btn-outline-primary btn-sm">Buses</a>
+                    <a href="{{ url_for('admin_schedules') }}" class="btn btn-outline-primary btn-sm">Schedules</a>
+                    <a href="{{ url_for('admin_driver_applications') }}" class="btn btn-outline-primary btn-sm">Driver Applications</a>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3">Recent Bookings</h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover bg-white shadow-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ref</th>
+                        <th>Passenger</th>
+                        <th>Route</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in recent_bookings %}
+                    <tr>
+                        <td>{{ b.booking_ref }}</td>
+                        <td>{{ b.passenger_name }}</td>
+                        <td>{{ b.origin }} → {{ b.destination }}</td>
+                        <td>{{ b.travel_date }}</td>
+                        <td>{{ b.total_amount | currency }}</td>
+                        <td>{{ b.status }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-muted">No bookings yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

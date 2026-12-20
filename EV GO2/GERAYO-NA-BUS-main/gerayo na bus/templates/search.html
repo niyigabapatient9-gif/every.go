@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Search Buses — {{ company.name }}{% endblock %}
+{% block content %}
+<section class="py-4 bg-light">
+    <div class="container">
+        <h2 class="fw-bold mb-4"><i class="fas fa-search me-2 text-primary"></i>Search Results</h2>
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">From</label>
+                        <select name="origin" class="form-select" required>
+                            <option value="">Select</option>
+                            {% for o in origins %}
+                            <option value="{{ o }}" {% if o == origin %}selected{% endif %}>{{ o }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">To</label>
+                        <select name="destination" class="form-select" required>
+                            <option value="">Select</option>
+                            {% for d in destinations %}
+                            <option value="{{ d }}" {% if d == destination %}selected{% endif %}>{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="travel_date" class="form-control" value="{{ travel_date }}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Passengers</label>
+                        <input type="number" name="passengers" class="form-control" value="{{ passengers }}" min="1" max="10">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if results %}
+        <div class="row g-4">
+            {% for r in results %}
+            <div class="col-12">
+                <div class="card bus-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center mb-3 mb-md-0">
+                                <div class="bg-light rounded p-3"><i class="fas fa-bus fa-3x text-primary"></i></div>
+                            </div>
+                            <div class="col-md-4">
+                                <h5 class="fw-bold mb-1">{{ r.company_name }}</h5>
+                                <p class="mb-1 text-muted small">{{ r.model }} • {{ r.registration_number }}</p>
+                                <p class="mb-0 small"><i class="fas fa-couch me-1"></i>{{ r.amenities or 'Standard' }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="text-center">
+                                        <div class="fw-bold">{{ r.departure_time }}</div>
+                                        <small class="text-muted">{{ r.origin }}</small>
+                                    </div>
+                                    <div class="mx-3 text-muted"><i class="fas fa-long-arrow-alt-right"></i></div>
+                                    <div class="text-center">
+                                        <div class="fw-bold">{{ r.arrival_time or '—' }}</div>
+                                        <small class="text-muted">{{ r.destination }}</small>
+                                    </div>
+                                </div>
+                                <small class="text-muted d-block mt-1">{{ r.duration_min }} min • {{ r.distance_km }} km</small>
+                            </div>
+                            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                                <div class="price mb-1">{{ r.base_price | currency }}</div>
+                                <span class="badge badge-seats mb-2">{{ r.available_seats }} seats left</span>
+                                <div>
+                                    {% if user %}
+                                    <a href="{{ url_for('book', schedule_id=r.id, travel_date=travel_date, passengers=passengers) }}"
+                                       class="btn btn-primary btn-sm px-3"><i class="fas fa-ticket-alt me-1"></i>Book Now</a>
+                                    {% else %}
+                                    <a href="{{ url_for('login', next=url_for('book', schedule_id=r.id, travel_date=travel_date, passengers=passengers)) }}"
+                                       class="btn btn-primary btn-sm px-3">Login to Book</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif origin and destination %}
+        <div class="alert alert-info">No available buses found. Try a different date or route.</div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-bus fa-3x mb-3 opacity-50"></i>
+            <p>Select origin, destination and date to see available buses.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

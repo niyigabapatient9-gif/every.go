@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}About Us — {{ company.name }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="fw-bold mb-3">{{ sections.intro.title if sections.intro else 'About Us' }}</h1>
+                <p class="lead text-muted">{{ sections.intro.content if sections.intro else '' }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for key in ['history', 'mission', 'vision', 'values', 'services'] %}
+            {% if sections.get(key) %}
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold text-primary mb-3">
+                            {% if key == 'history' %}<i class="fas fa-history me-2"></i>
+                            {% elif key == 'mission' %}<i class="fas fa-bullseye me-2"></i>
+                            {% elif key == 'vision' %}<i class="fas fa-eye me-2"></i>
+                            {% elif key == 'values' %}<i class="fas fa-heart me-2"></i>
+                            {% else %}<i class="fas fa-cogs me-2"></i>{% endif %}
+                            {{ sections[key].title }}
+                        </h4>
+                        <p class="mb-0">{{ sections[key].content }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h3 class="fw-bold text-center mb-4">Our Bus Partners</h3>
+        <div class="row g-3 justify-content-center">
+            {% for c in companies %}
+            <div class="col-md-3 col-6">
+                <div class="card text-center border-0 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-bus fa-2x text-primary mb-2"></i>
+                        <h6 class="mb-0">{{ c.name }}</h6>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Driver Application{% endblock %}{% block content %}
+<section class="py-5"><div class="container"><div class="row justify-content-center"><div class="col-lg-7"><div class="card border-0 shadow"><div class="card-body p-4"><h2 class="fw-bold">Apply as a Driver</h2><p class="text-muted">Your account remains inactive until the administrator verifies your details, company and approved bus.</p>
+<form method="post"><div class="row g-3">
+<div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="full_name" required></div>
+<div class="col-md-6"><label class="form-label">Email *</label><input class="form-control" type="email" name="email" required></div>
+<div class="col-md-6"><label class="form-label">Phone *</label><input class="form-control" name="phone" required></div>
+<div class="col-md-6"><label class="form-label">National ID *</label><input class="form-control" name="national_id" required></div>
+<div class="col-md-6"><label class="form-label">Driving licence number *</label><input class="form-control" name="licence_number" required></div>
+<div class="col-md-6"><label class="form-label">Licence category *</label><input class="form-control" name="licence_category" placeholder="e.g. D" required></div>
+<div class="col-md-6"><label class="form-label">Bus company *</label><select class="form-select" name="company_id" required><option value="">Select company</option>{% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label">Requested bus plate</label><input class="form-control text-uppercase" name="requested_plate" placeholder="Must be an approved company bus"></div>
+<div class="col-md-6"><label class="form-label">Create your password *</label><input class="form-control" type="password" name="password" minlength="8" autocomplete="new-password" required><div class="form-text">Use at least 8 characters. You will use this password to sign in after approval.</div></div>
+<div class="col-md-6"><label class="form-label">Confirm password *</label><input class="form-control" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></div>
+<div class="col-12"><button class="btn btn-primary w-100">Submit driver application</button></div></div></form><p class="small text-muted mt-3 mb-0">This application form records licence details; the administrator must check the original documents before approval.</p></div></div></div></div></div></section>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Schedules{% endblock %}
+{% block content %}<section class="py-4"><div class="container"><h3 class="fw-bold mb-3">Bus Schedules & Driver Trips</h3>
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">← Dashboard</a>
+<div class="table-responsive"><table class="table table-sm table-striped bg-white shadow-sm"><thead class="table-light"><tr><th>Travel date</th><th>Bus</th><th>Driver</th><th>Route</th><th>Departure</th><th>Price</th><th>Fare check</th><th>Seats left</th><th>Status</th></tr></thead><tbody>
+{% for s in schedules %}<tr><td>{{ s.travel_date or 'Recurring / legacy' }}</td><td>{{ s.registration_number }}</td><td>{{ s.driver_name or '—' }}</td><td>{{ s.origin }} → {{ s.destination }}</td><td>{{ s.departure_time }}</td><td>{{ s.base_price | currency }}</td><td>{{ 'Verified' if s.fare_verified else 'Unverified' }}</td><td>{{ s.available_seats }}</td><td>{{ s.status or 'scheduled' }}</td></tr>{% else %}<tr><td colspan="9" class="text-center text-muted">No schedules yet.</td></tr>{% endfor %}
+</tbody></table></div></div></section>{% endblock %}

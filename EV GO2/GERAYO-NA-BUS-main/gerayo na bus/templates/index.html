@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Home — {{ company.name }}{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-60">
+            <div class="col-lg-7 text-white">
+                <h1 class="display-4 fw-bold mb-3">Book Your Bus Ticket Online in Rwanda</h1>
+                <p class="lead mb-2">Safe • Fast • Reliable</p>
+                <p class="mb-4 opacity-90">Compare operators, choose your seat, pay securely and track your bus in real time.</p>
+                <a href="{{ url_for('search') }}" class="btn btn-warning btn-lg px-4 me-2">
+                    <i class="fas fa-ticket-alt me-2"></i>Start Booking
+                </a>
+                <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4">Learn More</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Box -->
+<section class="search-box-section">
+    <div class="container">
+        <div class="search-card card shadow-lg border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3"><i class="fas fa-search me-2 text-primary"></i>Find Your Bus</h5>
+                <form action="{{ url_for('search') }}" method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">From</label>
+                        <select name="origin" class="form-select" required>
+                            <option value="">Select city</option>
+                            <option value="Kigali">Kigali</option>
+                            <option value="Rubavu">Rubavu</option>
+                            <option value="Musanze">Musanze</option>
+                            <option value="Huye">Huye</option>
+                            <option value="Rusizi">Rusizi</option>
+                            <option value="Nyagatare">Nyagatare</option>
+                            <option value="Kayonza">Kayonza</option>
+                            <option value="Muhanga">Muhanga</option>
+                            <option value="Rwamagana">Rwamagana</option>
+                            <option value="Nyabihu">Nyabihu</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">To</label>
+                        <select name="destination" class="form-select" required>
+                            <option value="">Select city</option>
+                            <option value="Kigali">Kigali</option>
+                            <option value="Rubavu">Rubavu</option>
+                            <option value="Musanze">Musanze</option>
+                            <option value="Huye">Huye</option>
+                            <option value="Rusizi">Rusizi</option>
+                            <option value="Nyagatare">Nyagatare</option>
+                            <option value="Kayonza">Kayonza</option>
+                            <option value="Muhanga">Muhanga</option>
+                            <option value="Rwamagana">Rwamagana</option>
+                            <option value="Nyabihu">Nyabihu</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="travel_date" class="form-control" required min="{{ today }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Passengers</label>
+                        <input type="number" name="passengers" class="form-control" value="1" min="1" max="10">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-1"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Routes -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Popular Routes</h2>
+            <p class="text-muted">Most booked destinations across Rwanda</p>
+        </div>
+        <div class="row g-4">
+            {% for route in popular_routes %}
+            <div class="col-md-4 col-sm-6">
+                <div class="card route-card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="route-icon me-3">
+                                <i class="fas fa-route"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ route.origin }} → {{ route.destination }}</h6>
+                                <small class="text-muted">{{ route.distance_km }} km • ~{{ route.estimated_duration_minutes }} min</small>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('search', origin=route.origin, destination=route.destination) }}" class="btn btn-outline-primary btn-sm">View buses</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center text-muted">No routes available yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Companies -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Trusted Bus Partners</h2>
+            <p class="text-muted">We work with leading operators in Rwanda</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for company in companies %}
+            <div class="col-md-2 col-6">
+                <div class="card company-card text-center border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <div class="company-logo mb-2">
+                            <i class="fas fa-bus fa-2x text-primary"></i>
+                        </div>
+                        <h6 class="mb-0 small fw-bold">{{ company.name }}</h6>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt fa-3x mb-3"></i>
+                    <h5>Safe Travel</h5>
+                    <p class="small opacity-75 mb-0">Verified operators & secure booking</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <i class="fas fa-map-marked-alt fa-3x mb-3"></i>
+                    <h5>Live Tracking</h5>
+                    <p class="small opacity-75 mb-0">Follow your bus on the map</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt fa-3x mb-3"></i>
+                    <h5>Easy Payment</h5>
+                    <p class="small opacity-75 mb-0">MTN MoMo & Airtel ready</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <i class="fas fa-headset fa-3x mb-3"></i>
+                    <h5>Support</h5>
+                    <p class="small opacity-75 mb-0">Help when you need it</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,188 @@
+:root {
+    --primary: #075BEA;
+    --navy: #071B49;
+    --light-blue: #EAF2FF;
+    --yellow: #FFD500;
+    --white: #FFFFFF;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1a1a2e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+/* Loader */
+#page-loader {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--primary) 100%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+#page-loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+.loader-content {
+    text-align: center;
+    color: white;
+}
+.bus-loader {
+    font-size: 3.5rem;
+    animation: bounce 1.2s infinite;
+    margin-bottom: 1rem;
+}
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid rgba(255,255,255,0.3);
+    border-top-color: var(--yellow);
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+/* Navbar */
+.navbar {
+    background: var(--navy) !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.navbar-brand { font-size: 1.25rem; }
+.nav-link { font-weight: 500; }
+.nav-link:hover { color: var(--yellow) !important; }
+
+/* Hero */
+.hero-section {
+    background: linear-gradient(rgba(7,27,73,0.75), rgba(7,91,234,0.65)),
+                url('../images/ritco-kigali-hero.webp') center/cover no-repeat;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+.hero-overlay { position: absolute; inset: 0; background: transparent; }
+.min-vh-60 { min-height: 480px; }
+
+/* Search card */
+.search-box-section {
+    margin-top: -60px;
+    position: relative;
+    z-index: 10;
+    padding-bottom: 2rem;
+}
+.search-card {
+    border-radius: 16px;
+    background: white;
+}
+.search-card .form-label { font-weight: 600; font-size: 0.85rem; color: #555; }
+
+/* Cards */
+.route-card, .company-card, .bus-card {
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.route-card:hover, .company-card:hover, .bus-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(7,91,234,0.15) !important;
+}
+.route-icon {
+    width: 48px; height: 48px;
+    background: var(--light-blue);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary);
+    font-size: 1.25rem;
+}
+
+/* Buttons */
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+.btn-primary:hover {
+    background: #0548c0;
+    border-color: #0548c0;
+}
+.btn-warning {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--navy);
+    font-weight: 600;
+}
+.btn-warning:hover {
+    background: #e6c000;
+    border-color: #e6c000;
+    color: var(--navy);
+}
+
+/* Features */
+.feature-item i { opacity: 0.95; }
+
+/* Footer */
+.footer {
+    background: var(--navy);
+}
+.footer a {
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+}
+.footer a:hover { color: var(--yellow); }
+
+/* Forms */
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.2rem rgba(7,91,234,0.2);
+}
+
+/* Bus result card */
+.bus-card .price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+.badge-seats {
+    background: var(--light-blue);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Tracking map */
+#map {
+    height: 420px;
+    border-radius: 12px;
+    z-index: 1;
+}
+.tracking-info-card {
+    border-radius: 12px;
+}
+
+/* Admin */
+.stat-card {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.stat-card .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section { min-height: 400px; }
+    .search-box-section { margin-top: -40px; }
+}

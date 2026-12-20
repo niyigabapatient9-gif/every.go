@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Contact Messages{% endblock %}
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <h3 class="fw-bold mb-3">Contact Messages</h3>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">← Dashboard</a>
+        {% for m in messages %}
+        <div class="card mb-3 border-0 shadow-sm {% if not m.is_read %}border-start border-primary border-3{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h6 class="mb-1">{{ m.subject }}</h6>
+                    <small class="text-muted">{{ m.created_at }}</small>
+                </div>
+                <p class="mb-1 small"><strong>{{ m.full_name }}</strong> • {{ m.email }} {% if m.phone %}• {{ m.phone }}{% endif %}</p>
+                <p class="mb-2">{{ m.message }}</p>
+                {% if not m.is_read %}
+                <form method="post" action="{{ url_for('admin_mark_read', msg_id=m.id) }}">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Mark as read</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">No messages.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

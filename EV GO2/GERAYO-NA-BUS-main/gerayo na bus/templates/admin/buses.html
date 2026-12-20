@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Buses — Admin{% endblock %}
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary mb-2">← Dashboard</a>
+        <h3 class="fw-bold mb-3">Buses</h3>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white fw-bold">
+                        <i class="fas fa-plus me-1"></i> Add New Bus
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Company *</label>
+                                <select name="company_id" class="form-select" required>
+                                    <option value="">Select company</option>
+                                    {% for c in companies %}
+                                    <option value="{{ c.id }}">{{ c.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Plate Number *</label>
+                                <input type="text" name="registration_number" class="form-control text-uppercase" required placeholder="e.g. RAD 200A">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Model</label>
+                                <input type="text" name="model" class="form-control" placeholder="e.g. Yutong ZK">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Total Seats</label>
+                                <input type="number" name="total_seats" class="form-control" value="45" min="10" max="80">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Amenities</label>
+                                <input type="text" name="amenities" class="form-control" value="AC, WiFi, USB Charging">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save me-1"></i> Save Bus
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="table-responsive bg-white shadow-sm rounded">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Plate</th>
+                                <th>Company</th>
+                                <th>Model</th>
+                                <th>Seats</th>
+                                <th>Active</th><th>Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in buses %}
+                            <tr>
+                                <td class="fw-bold text-primary">{{ b.registration_number }}</td>
+                                <td>{{ b.company_name }}</td>
+                                <td>{{ b.model or '—' }}</td>
+                                <td>{{ b.total_seats }}</td>
+                                <td>{{ 'Yes' if b.is_active else 'No' }}</td>
+                                <td><form method="post" action="{{ url_for('admin_verify_bus',bus_id=b.id) }}"><button class="btn btn-sm {{ 'btn-success' if b.is_verified else 'btn-outline-warning' }}">{{ 'Verified' if b.is_verified else 'Verify bus' }}</button></form></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-muted text-center py-3">No buses yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

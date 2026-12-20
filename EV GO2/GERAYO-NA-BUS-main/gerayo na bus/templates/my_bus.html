@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}My Bus — Track Journey — {{ company_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <h2 class="fw-bold mb-4"><i class="fas fa-map-marked-alt me-2 text-primary"></i>My Bus — Live Tracking</h2>
+        
+        {% if True %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Demonstration mode:</strong> The map shows sample GPS coordinates along routes. Real operator GPS data would replace this when integrated.
+        </div>
+        {% endif %}
+
+        {% if bookings %}
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="list-group shadow-sm">
+                    {% for b in bookings %}
+                    <button type="button" class="list-group-item list-group-item-action booking-select {% if loop.first %}active{% endif %}"
+                            data-id="{{ b.id }}"
+                            data-ref="{{ b.booking_ref }}">
+                        <div class="fw-bold">{{ b.origin }} → {{ b.destination }}</div>
+                        <small>{{ b.travel_date }} • {{ b.departure_time }}</small><br>
+                        <small class="text-muted">{{ b.booking_ref }}</small>
+                    </button>
+                    {% endfor %}
+                </div>
+                
+                <div class="card border-0 shadow-sm mt-3"><div class="card-body">
+                    <h6 class="fw-bold">Share pickup location with your driver</h6>
+                    <p class="small text-muted">Your phone will ask permission before sharing GPS. Sharing is limited to the selected confirmed booking.</p>
+                    <button type="button" class="btn btn-primary btn-sm" id="share-location">Share my current location</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm mt-1" id="stop-location">Stop sharing</button>
+                    <div class="small mt-2" id="location-status" aria-live="polite"></div>
+                </div></div>
+                <div class="card border-0 shadow-sm mt-3 tracking-info-card" id="info-panel">
+                    <div class="card-body">
+                        <h6 class="fw-bold">Journey Details</h6>
+                        <p class="mb-1"><strong>Company:</strong> <span id="info-company">—</span></p>
+                        <p class="mb-1"><strong>Bus:</strong> <span id="info-reg">—</span></p>
+                        <p class="mb-1"><strong>From:</strong> <span id="info-origin">—</span></p>
+                        <p class="mb-1"><strong>To:</strong> <span id="info-dest">—</span></p>
+                        <p class="mb-1"><strong>Speed:</strong> <span id="info-speed">—</span></p>
+                        <p class="mb-0 small text-muted" id="info-message"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div id="map" class="shadow-sm"></div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-map fa-3x mb-3 opacity-50"></i>
+            <p>No confirmed upcoming bookings to track.</p>
+            <a href="{{ url_for('search') }}" class="btn btn-primary">Book a Bus</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function() {
+    const bookings = document.querySelectorAll('.booking-select');
+    if (!bookings.length) return;
+
+    let map = L.map('map').setView([-1.94, 29.87], 8);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    let routeLine = null;
+    let busMarker = null;
+    let originMarker = null;
+    let destMarker = null;
+    let currentBookingId = null;
+    let pollTimer = null;
+    let watchId = null;
+    let sharedBookingId = null;
+
+    const busIcon = L.divIcon({
+        className: 'bus-marker',
+        html: '<div style="background:#075BEA;color:white;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.3);"><i class="fas fa-bus"></i></div>',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+    });
+
+    function loadTracking(bookingId) {
+        currentBookingId = bookingId;
+        fetch('/api/tracking/' + bookingId)
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) return;
+
+                document.getElementById('info-company').textContent = data.company || '—';
+                document.getElementById('info-reg').textContent = data.registration || '—';
+                document.getElementById('info-origin').textContent = data.origin || '—';
+                document.getElementById('info-dest').textContent = data.destination || '—';
+                document.getElementById('info-speed').textContent = data.speed_kmh ? data.speed_kmh + ' km/h' : '—';
+                document.getElementById('info-message').textContent = data.message || '';
+
+                const oLat = data.origin_lat, oLng = data.origin_lng;
+                const dLat = data.dest_lat, dLng = data.dest_lng;
+                const cLat = data.current_lat, cLng = data.current_lng;
+
+                if (routeLine) map.removeLayer(routeLine);
+                if (originMarker) map.removeLayer(originMarker);
+                if (destMarker) map.removeLayer(destMarker);
+                if (busMarker) map.removeLayer(busMarker);
+
+                if (oLat && dLat) {
+                    routeLine = L.polyline([[oLat, oLng], [dLat, dLng]], {color: '#075BEA', weight: 4, opacity: 0.7}).addTo(map);
+                    originMarker = L.marker([oLat, oLng]).addTo(map).bindPopup('Departure: ' + data.origin);
+                    destMarker = L.marker([dLat, dLng]).addTo(map).bindPopup('Destination: ' + data.destination);
+                    map.fitBounds(routeLine.getBounds(), {padding: [40, 40]});
+                }
+
+                if (cLat && cLng) {
+                    busMarker = L.marker([cLat, cLng], {icon: busIcon}).addTo(map)
+                        .bindPopup('<strong>' + (data.registration || 'Bus') + '</strong><br>' + (data.is_demo ? 'Demo position' : 'Live'));
+                }
+            })
+            .catch(err => console.error(err));
+    }
+
+    document.getElementById('share-location').addEventListener('click', function(){
+        if(!navigator.geolocation){document.getElementById('location-status').textContent='GPS is not supported by this browser.';return;}
+        if(!currentBookingId){document.getElementById('location-status').textContent='Select a booking first.';return;}
+        document.getElementById('location-status').textContent='Waiting for GPS permission…';
+        sharedBookingId=currentBookingId;
+        watchId=navigator.geolocation.watchPosition(async pos=>{
+          try{const res=await fetch('/api/passenger/location/'+sharedBookingId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:pos.coords.latitude,longitude:pos.coords.longitude})});const data=await res.json();document.getElementById('location-status').textContent=data.message||data.error||'Location update sent.';}
+          catch(e){document.getElementById('location-status').textContent='Could not send location. Check your connection.';}
+        },err=>{document.getElementById('location-status').textContent=err.message||'GPS permission was not granted.';},{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+    });
+    document.getElementById('stop-location').addEventListener('click',async function(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;const target=sharedBookingId||currentBookingId;if(target){try{const r=await fetch('/api/passenger/location/'+target,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stop:true})});const d=await r.json();document.getElementById('location-status').textContent=d.message||'Sharing stopped.';}catch(e){document.getElementById('location-status').textContent='Could not update sharing status.';}}sharedBookingId=null;});
+
+    bookings.forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+            if (sharedBookingId) { fetch('/api/passenger/location/'+sharedBookingId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stop:true})}).catch(()=>{}); sharedBookingId=null; }
+            bookings.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            loadTracking(this.dataset.id);
+        });
+    });
+
+    // Load first
+    loadTracking(bookings[0].dataset.id);
+
+    // Refresh every 30s
+    pollTimer = setInterval(() => {
+        if (currentBookingId) loadTracking(currentBookingId);
+    }, 30000);
+})();
+</script>
+{% endblock %}

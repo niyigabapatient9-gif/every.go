@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Passenger Details — {{ company.name }}{% endblock %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="fw-bold mb-4">Passenger Information</h2>
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-2">Selected Journey</h6>
+                        <p class="mb-1 fw-bold">{{ schedule.company_name }} — {{ schedule.registration_number }}</p>
+                        <p class="mb-1">{{ schedule.origin }} → {{ schedule.destination }}</p>
+                        <p class="mb-1">Date: {{ travel_date }} • Departure: {{ schedule.departure_time }}</p>
+                        <p class="mb-0">Passengers: {{ passengers }} • Total: <strong>{{ (schedule.base_price * passengers) | currency }}</strong></p>
+                    </div>
+                </div>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone *</label>
+                                    <input type="tel" name="phone" class="form-control" value="{{ user.phone }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">National ID / Passport</label>
+                                    <input type="text" name="national_id" class="form-control" value="{{ user.national_id or '' }}">
+                                </div>
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary px-4">Continue to Payment <i class="fas fa-arrow-right ms-1"></i></button>
+                                    <a href="{{ url_for('search') }}" class="btn btn-outline-secondary ms-2">Back</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

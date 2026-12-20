@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Driver Dashboard — {{ plate }}{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />{% endblock %}
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="fas fa-steering-wheel me-2 text-primary"></i>Driver Dashboard</h2>
+                <p class="mb-0 text-muted">
+                    Bus <strong class="text-primary">{{ plate }}</strong>
+                    · {{ bus.company_name }} · {{ bus.model }}
+                    · {{ today }}
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('driver_plate') }}" class="btn btn-outline-secondary btn-sm">Change plate</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">Logout</a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+            <h4 class="fw-bold mb-3"><i class="fas fa-route text-primary me-2"></i>Set New Trip</h4>
+            <form method="post" action="{{ url_for('driver_trip_preview') }}" class="row g-3 align-items-end">
+                <div class="col-md-3"><label class="form-label">From (Origin)</label><input name="origin" class="form-control" placeholder="e.g. Muhanga" required></div>
+                <div class="col-md-3"><label class="form-label">To (Destination)</label><input name="destination" class="form-control" placeholder="e.g. Ruhango" required></div>
+                <div class="col-md-2"><label class="form-label">Travel date</label><input type="date" name="travel_date" class="form-control" min="{{ today }}" value="{{ today }}" required></div>
+                <div class="col-md-2"><label class="form-label">Start time</label><input type="time" name="departure_time" class="form-control" required></div>
+                <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">SET TRIP</button></div>
+            </form>
+        </div></div>
+
+        <div class="alert alert-info d-flex align-items-center">
+            <i class="fas fa-sync-alt me-2"></i>
+            <span>Journeys are grouped by travel date. Completed journeys remain in your history and cannot be deleted. Passenger lists and shared GPS locations refresh automatically.</span>
+        </div>
+
+        {% if schedule_data %}
+        <div class="row g-4">
+            {% set ns = namespace(day='') %}
+            {% for item in schedule_data %}
+            {% set this_day = item.schedule.travel_date or today %}
+            {% if this_day != ns.day %}
+            {% set ns.day = this_day %}
+            <div class="col-12"><div class="border-bottom border-2 pb-2 mt-2"><h4 class="fw-bold mb-0"><i class="fas fa-calendar-day text-primary me-2"></i>{{ this_day }}</h4></div></div>
+            {% endif %}
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="fas fa-route me-1"></i>
+                            {{ item.schedule.origin }} → {{ item.schedule.destination }}
+                        </span>
+                        <span class="badge bg-warning text-dark">
+                            {{ item.schedule.departure_time }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <div class="fw-bold fs-4 text-primary">{{ item.seats_taken }}</div>
+                                <small class="text-muted">Taken</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-4 text-success">{{ item.remaining }}</div>
+                                <small class="text-muted">Remaining</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-4">{{ item.total_seats }}</div>
+                                <small class="text-muted">Total</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3"><span class="fw-semibold">{% if item.schedule.fare_verified %}Government-approved fare{% else %}Legacy fare — not verified{% endif %}</span><strong class="{{ 'text-primary' if item.schedule.fare_verified else 'text-muted' }}">{{ item.schedule.base_price | currency }} / passenger</strong></div>
+                        <div class="small text-muted mb-3">Journey status: <strong>{{ item.schedule.status or 'scheduled' }}</strong></div>
+                        <h6 class="fw-bold">Paid passengers ({{ item.passengers|length }})</h6>
+                        {% if item.passengers %}
+                        <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Seats</th>
+                                        <th>Ref</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in item.passengers %}
+                                    <tr>
+                                        <td>{{ p.passenger_name }}</td>
+                                        <td>{{ p.num_seats }}</td>
+                                        <td><code class="small">{{ p.booking_ref }}</code></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted small mb-0">No paid passengers yet for this departure.</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-body pt-0">
+                        <h6 class="fw-bold"><i class="fas fa-map-marker-alt text-primary me-1"></i>Shared passenger pickup locations</h6>
+                        <div id="passenger-map-{{ item.schedule.id }}" class="passenger-location-map rounded" data-schedule-id="{{ item.schedule.id }}" style="height:190px;background:#eef2f7"></div>
+                        <small class="text-muted">Only passengers who explicitly share their GPS location for this confirmed booking appear here.</small>
+                    </div>
+                    <div class="card-footer bg-white d-flex gap-2 flex-wrap">
+                        <a href="{{ url_for('driver_passengers', schedule_id=item.schedule.id) }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-users me-1"></i>Full list
+                        </a>
+                        {% if item.schedule.status != 'completed' %}
+                        <form method="post" action="{{ url_for('driver_complete', schedule_id=item.schedule.id) }}" class="d-inline"
+                              onsubmit="return confirm('Mark this tour as completed? Passengers will move to completed status.');">
+                            <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-flag-checkered me-1"></i>Complete tour</button>
+                        </form>
+                        {% else %}<span class="badge bg-success align-self-center">Journey archived — cannot be deleted</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-calendar-times fa-3x mb-3 opacity-50"></i>
+            <p>No trips scheduled for this bus on this date. Use Set New Trip above to publish one.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+ const maps={};
+ document.querySelectorAll('.passenger-location-map').forEach(el=>{
+   const map=L.map(el).setView([-1.9441,30.0619],7);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+   maps[el.dataset.scheduleId]={map,layer:L.layerGroup().addTo(map)};
+ });
+ async function refreshLocations(){
+   for(const [id,obj] of Object.entries(maps)){
+     try{const r=await fetch('/api/driver/locations/'+id);const data=await r.json();obj.layer.clearLayers();
+       (data.locations||[]).forEach(p=>{const marker=L.marker([p.latitude,p.longitude]).addTo(obj.layer);const popup=document.createElement('div');const name=document.createElement('strong');name.textContent=p.passenger_name||'Passenger';const ref=document.createElement('div');ref.textContent=p.booking_ref||'';popup.append(name,ref);marker.bindPopup(popup);});
+       const pts=(data.locations||[]).map(p=>[p.latitude,p.longitude]);if(pts.length)obj.map.fitBounds(pts,{padding:[20,20],maxZoom:13});
+     }catch(e){}
+   }
+ }
+ refreshLocations();setInterval(refreshLocations,15000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Payment — {{ company.name }}{% endblock %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <h2 class="fw-bold mb-4">Complete Payment</h2>
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Demo Mode:</strong> No real money is charged. This simulates a successful payment.
+                </div>
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h6 class="text-muted">Booking Summary</h6>
+                        <p class="mb-1"><strong>Ref:</strong> {{ booking.booking_ref }}</p>
+                        <p class="mb-1">{{ booking.origin }} → {{ booking.destination }}</p>
+                        <p class="mb-1">{{ booking.travel_date }} • {{ booking.num_seats }} seat(s) • Bus {{ booking.registration_number }}</p>
+                        <p class="mb-0 fs-4 fw-bold text-primary">{{ booking.total_amount | currency }}</p>
+                    </div>
+                </div>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form method="post">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Payment Method</label>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="momo" value="mtn_momo" checked>
+                                    <label class="form-check-label" for="momo"><i class="fas fa-mobile-alt text-warning me-1"></i> MTN Mobile Money (Demo)</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="airtel" value="airtel_money">
+                                    <label class="form-check-label" for="airtel"><i class="fas fa-mobile-alt text-danger me-1"></i> Airtel Money (Demo)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="demo" value="demo">
+                                    <label class="form-check-label" for="demo"><i class="fas fa-credit-card me-1"></i> Demo Card Payment</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-lock me-2"></i>Pay {{ booking.total_amount | currency }} (Demo)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
