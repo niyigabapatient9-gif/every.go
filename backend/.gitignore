@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+yarn-debug.log*
+yarn-error.log*
+
+
+dist/
+build/
+
+
+.env
+
+
+logs/
+*.log
+coverage/
+
+
+.DS_Store
+.vscode/
+.idea/
