@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
-import { RouteEntity } from './route.entity.js';
+import type { RouteEntity } from './route.entity.js';
 
 @Entity('schedules')
 export class ScheduleEntity {
@@ -9,7 +9,7 @@ export class ScheduleEntity {
   @Column()
   routeId!: string;
 
-  @ManyToOne(() => RouteEntity, (route) => route.schedules, { onDelete: 'CASCADE' })
+  @ManyToOne('RouteEntity', (route: any) => route.schedules, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'routeId' })
   route!: RouteEntity;
 

@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { ScheduleEntity } from './schedule.entity.js';
+import type { ScheduleEntity } from './schedule.entity.js';
 
 @Entity('routes')
 export class RouteEntity {
@@ -21,6 +21,6 @@ export class RouteEntity {
   @Column('float')
   fareAmount!: number;
 
-  @OneToMany(() => ScheduleEntity, (schedule) => schedule.route, { cascade: true })
+  @OneToMany('ScheduleEntity', (schedule: any) => schedule.route, { cascade: true })
   schedules!: ScheduleEntity[];
 }
