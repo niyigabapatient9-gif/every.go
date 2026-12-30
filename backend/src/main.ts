@@ -21,6 +21,7 @@ async function bootstrap() {
         'http://localhost:3001',
         'http://localhost:5173',
         'https://194.164.72.181.nip.io',
+        'https://tegabusweb.vercel.app',
       ];
   app.enableCors({
     origin: allowedOrigins,
