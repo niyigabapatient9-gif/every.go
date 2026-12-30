@@ -18,6 +18,19 @@ export class BusesController {
     return this.busesService.findOne(id);
   }
 
+  @Get(':id/location')
+  async getLocation(@Param('id') id: string): Promise<{ latitude?: number; longitude?: number; speed?: number }> {
+    return this.busesService.getLocation(id);
+  }
+
+  @Post(':id/location')
+  async updateLocation(
+    @Param('id') id: string,
+    @Body() body: { latitude: number; longitude: number; speed: number },
+  ): Promise<BusEntity> {
+    return this.busesService.updateLocation(id, body.latitude, body.longitude, body.speed);
+  }
+
   @Post()
   async create(@Body() dto: CreateBusDto): Promise<BusEntity> {
     return this.busesService.create(dto);

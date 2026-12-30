@@ -19,6 +19,11 @@ import { ScheduleEntity } from './routes/schedule.entity.js';
 import { BusEntity } from './buses/bus.entity.js';
 import { BookingEntity } from './bookings/booking.entity.js';
 import { ReportEntity } from './reports/report.entity.js';
+import { CompanyEntity } from './companies/company.entity.js';
+import { DriverApplicationEntity } from './driver-applications/driver-application.entity.js';
+import { SupportTicketEntity } from './support/support-ticket.entity.js';
+import { TripNotificationEntity } from './notifications/trip-notification.entity.js';
+import { PaymentEntity } from './payments/payment.entity.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -56,6 +61,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
           BusEntity,
           BookingEntity,
           ReportEntity,
+          CompanyEntity,
+          DriverApplicationEntity,
+          SupportTicketEntity,
+          TripNotificationEntity,
+          PaymentEntity,
         ],
         synchronize: true,
       }),

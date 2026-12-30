@@ -34,6 +34,19 @@ export class BusesService {
     return this.findOne(id);
   }
 
+  async updateLocation(id: string, lat: number, lng: number, speed: number): Promise<BusEntity> {
+    const bus = await this.findOne(id);
+    bus.latitude = lat;
+    bus.longitude = lng;
+    bus.speed = speed;
+    return this.busRepository.save(bus);
+  }
+
+  async getLocation(id: string): Promise<{ latitude?: number; longitude?: number; speed?: number }> {
+    const bus = await this.findOne(id);
+    return { latitude: bus.latitude, longitude: bus.longitude, speed: bus.speed };
+  }
+
   async remove(id: string): Promise<{ message: string }> {
     const result = await this.busRepository.delete(id);
     if (!result.affected) {

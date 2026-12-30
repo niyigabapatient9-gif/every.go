@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, DeleteDateColumn } from 'typeorm';
 
 @Entity('buses')
 export class BusEntity {
@@ -14,9 +14,24 @@ export class BusEntity {
   @Column('int')
   capacity!: number;
 
+  @Column({ nullable: true })
+  companyId?: string;
+
   @Column({ default: 'active' })
   status!: 'active' | 'maintenance' | 'idle';
 
   @Column('float', { nullable: true })
   batteryLevel?: number;
+
+  @Column('float', { nullable: true })
+  latitude?: number;
+
+  @Column('float', { nullable: true })
+  longitude?: number;
+
+  @Column('float', { nullable: true })
+  speed?: number;
+
+  @DeleteDateColumn({ nullable: true })
+  deletedAt?: Date;
 }
