@@ -17,6 +17,10 @@ export class CreateBusDto {
   status!: 'active' | 'maintenance' | 'idle';
 
   @IsOptional()
+  @IsString()
+  driverId?: string;
+
+  @IsOptional()
   @IsNumber()
   @Min(0)
   batteryLevel?: number;

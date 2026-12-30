@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BusEntity } from './bus.entity.js';
@@ -25,11 +25,25 @@ export class BusesService {
   }
 
   async create(dto: CreateBusDto): Promise<BusEntity> {
-    const bus = this.busRepository.create(dto);
+    if (dto.status === 'active' && !dto.driverId) {
+      throw new BadRequestException('Assign a driver before activating this bus.');
+    }
+    const bus = this.busRepository.create({
+      ...dto,
+      status: dto.driverId ? dto.status : dto.status === 'active' ? 'idle' : dto.status,
+    });
     return this.busRepository.save(bus);
   }
 
   async update(id: string, dto: UpdateBusDto): Promise<BusEntity> {
+    const existing = await this.findOne(id);
+    const nextDriverId = dto.driverId !== undefined ? dto.driverId : existing.driverId;
+    const nextStatus = dto.status !== undefined ? dto.status : existing.status;
+
+    if (nextStatus === 'active' && !nextDriverId) {
+      throw new BadRequestException('Assign a driver before activating this bus.');
+    }
+
     await this.busRepository.update(id, dto);
     return this.findOne(id);
   }

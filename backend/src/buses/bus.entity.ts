@@ -17,7 +17,10 @@ export class BusEntity {
   @Column({ nullable: true })
   companyId?: string;
 
-  @Column({ default: 'active' })
+  @Column({ nullable: true })
+  driverId?: string;
+
+  @Column({ default: 'idle' })
   status!: 'active' | 'maintenance' | 'idle';
 
   @Column('float', { nullable: true })
