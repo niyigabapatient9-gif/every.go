@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BookingEntity } from './booking.entity.js';
@@ -39,6 +39,16 @@ export class BookingsService {
     }
     if (schedule.availableSeats <= 0) {
       throw new BadRequestException('No seats available on this trip.');
+    }
+
+    const existingSeatBookings = await this.bookingRepository.find({
+      where: { scheduleId: dto.scheduleId, seatNumber: dto.seatNumber },
+    });
+    const seatTaken = existingSeatBookings.some((b) => b.status !== 'cancelled');
+    if (seatTaken) {
+      throw new ConflictException(
+        `Seat ${dto.seatNumber} is already booked on this trip. Please choose another seat.`,
+      );
     }
 
     schedule.availableSeats = Math.max(0, schedule.availableSeats - 1);

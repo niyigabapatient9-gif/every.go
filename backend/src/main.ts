@@ -12,15 +12,22 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
 
-  // Security headers & CORS
   app.use(helmet());
+  const rawCorsOrigins = process.env.CORS_ORIGIN?.trim();
+  const allowedOrigins = rawCorsOrigins
+    ? rawCorsOrigins.split(',').map((o) => o.trim()).filter(Boolean)
+    : [
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:5173',
+        'https://194.164.72.181.nip.io',
+      ];
   app.enableCors({
-    origin: '*',
+    origin: allowedOrigins,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
 
-  // Global filters, interceptors & validation pipes
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new TransformInterceptor());
   app.useGlobalPipes(
@@ -32,7 +39,6 @@ async function bootstrap() {
     }),
   );
 
-  // Swagger OpenAPI Documentation
   const config = new DocumentBuilder()
     .setTitle('every.go API')
     .setDescription(
@@ -47,8 +53,6 @@ async function bootstrap() {
   const port = process.env.PORT ?? 9400;
   await app.listen(port, '0.0.0.0');
   console.log(`Application is running on: http://0.0.0.0:${port}`);
-  console.log(
-    `Swagger API Docs available at: http://0.0.0.0:${port}/api-docs`,
-  );
+  console.log(`Swagger API Docs available at: http://0.0.0.0:${port}/api-docs`);
 }
 await bootstrap();
