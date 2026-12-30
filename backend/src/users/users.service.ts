@@ -41,6 +41,8 @@ export class UsersService {
     const user = this.userRepository.create({
       email: dto.email,
       name: dto.name,
+      phone: dto.phone,
+      city: dto.city,
       passwordHash,
       role: dto.role,
     });
