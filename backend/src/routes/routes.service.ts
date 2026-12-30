@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RouteEntity } from './route.entity.js';
@@ -71,8 +71,35 @@ export class RoutesService {
     return schedule;
   }
 
+  private async ensureBusNotDoubleBooked(
+    busNumber: string,
+    departureDate: string | undefined,
+    departureTime: string,
+    excludeScheduleId?: string,
+  ): Promise<void> {
+    const matches = await this.scheduleRepository.find({
+      where: { busNumber, departureTime },
+    });
+    const conflict = matches.find((s) => {
+      if (excludeScheduleId && s.id === excludeScheduleId) return false;
+      if (s.status === 'Completed') return false;
+      if (!departureDate || !s.departureDate) return true;
+      return s.departureDate === departureDate;
+    });
+    if (conflict) {
+      throw new ConflictException(
+        `Bus ${busNumber} is already scheduled at ${departureDate ?? 'this date'} ${departureTime}. Pick a different time or bus.`,
+      );
+    }
+  }
+
   async createSchedule(dto: CreateScheduleDto): Promise<ScheduleEntity> {
     await this.findRoute(dto.routeId);
+    await this.ensureBusNotDoubleBooked(
+      dto.busNumber,
+      dto.departureDate,
+      dto.departureTime,
+    );
     const schedule = this.scheduleRepository.create({
       ...dto,
       availableSeats: dto.totalSeats,
@@ -84,9 +111,19 @@ export class RoutesService {
     id: string,
     dto: UpdateScheduleDto,
   ): Promise<ScheduleEntity> {
+    const existing = await this.findSchedule(id);
     if (dto.routeId) {
       await this.findRoute(dto.routeId);
     }
+    const nextBusNumber = dto.busNumber ?? existing.busNumber;
+    const nextDate = dto.departureDate ?? existing.departureDate;
+    const nextTime = dto.departureTime ?? existing.departureTime;
+    const nextStatus = dto.status ?? existing.status;
+
+    if (nextStatus !== 'Completed') {
+      await this.ensureBusNotDoubleBooked(nextBusNumber, nextDate, nextTime, id);
+    }
+
     await this.scheduleRepository.update(id, dto);
     return this.findSchedule(id);
   }

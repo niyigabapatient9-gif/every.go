@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BusEntity } from './bus.entity.js';
@@ -24,7 +29,19 @@ export class BusesService {
     return bus;
   }
 
+  private async ensureDriverAvailable(driverId: string, excludeBusId?: string): Promise<void> {
+    const existing = await this.busRepository.findOne({ where: { driverId } });
+    if (existing && existing.id !== excludeBusId) {
+      throw new ConflictException(
+        `This driver is already assigned to bus ${existing.plateNumber}. One driver cannot be assigned to two buses.`,
+      );
+    }
+  }
+
   async create(dto: CreateBusDto): Promise<BusEntity> {
+    if (dto.driverId) {
+      await this.ensureDriverAvailable(dto.driverId);
+    }
     if (dto.status === 'active' && !dto.driverId) {
       throw new BadRequestException('Assign a driver before activating this bus.');
     }
@@ -39,6 +56,10 @@ export class BusesService {
     const existing = await this.findOne(id);
     const nextDriverId = dto.driverId !== undefined ? dto.driverId : existing.driverId;
     const nextStatus = dto.status !== undefined ? dto.status : existing.status;
+
+    if (nextDriverId) {
+      await this.ensureDriverAvailable(nextDriverId, id);
+    }
 
     if (nextStatus === 'active' && !nextDriverId) {
       throw new BadRequestException('Assign a driver before activating this bus.');
